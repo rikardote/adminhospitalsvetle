@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { ActionData, PageData } from './$types';
+	import type { PageData } from './$types';
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let { data }: { data: PageData } = $props();
 
 	const sections = $derived([
 		{ kind: 'category', title: 'Categorías de incidencias', items: data.categories },
@@ -22,17 +22,6 @@
 			Administra categorías, áreas responsables y tipos de incidencia sin modificar código.
 		</p>
 	</div>
-
-	{#if form?.error}
-		<div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-			{form.error}
-		</div>
-	{/if}
-	{#if form?.success}
-		<div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-			{form.success}
-		</div>
-	{/if}
 
 	<div class="grid gap-6 lg:grid-cols-3">
 		{#each sections as section}
@@ -57,21 +46,38 @@
 
 				<ul class="mt-4 divide-y divide-slate-100 text-sm">
 					{#each section.items as item}
-						<li class="flex items-center justify-between py-2">
-							<span class={item.isActive ? 'text-slate-800' : 'text-slate-400 line-through'}>
-								{item.name}
-							</span>
-							<form method="POST" action="?/toggle" {@attach enhance()}>
-								<input type="hidden" name="kind" value={section.kind} />
-								<input type="hidden" name="id" value={item.id} />
-								<input type="hidden" name="nextState" value={String(!item.isActive)} />
-								<button
-									type="submit"
-									class="text-xs font-medium text-sky-700 hover:underline"
-								>
-									{item.isActive ? 'Desactivar' : 'Activar'}
-								</button>
-							</form>
+						<li class="flex items-center justify-between gap-2 py-2">
+							<div class="min-w-0">
+								<span class={item.isActive ? 'text-slate-800' : 'text-slate-400 line-through'}>
+									{item.name}
+								</span>
+								{#if 'hospitalCode' in item && item.hospitalCode}
+									<span class="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
+										{item.hospitalCode}
+									</span>
+								{/if}
+							</div>
+							<div class="flex shrink-0 items-center gap-2">
+								{#if section.kind === 'category' && 'hospitalId' in item && item.hospitalId}
+									<form method="POST" action="?/promoteGlobal" {@attach enhance()}>
+										<input type="hidden" name="id" value={item.id} />
+										<button type="submit" class="text-[11px] font-medium text-emerald-700 hover:underline">
+											Hacer global
+										</button>
+									</form>
+								{/if}
+								<form method="POST" action="?/toggle" {@attach enhance()}>
+									<input type="hidden" name="kind" value={section.kind} />
+									<input type="hidden" name="id" value={item.id} />
+									<input type="hidden" name="nextState" value={String(!item.isActive)} />
+									<button
+										type="submit"
+										class="text-xs font-medium text-sky-700 hover:underline"
+									>
+										{item.isActive ? 'Desactivar' : 'Activar'}
+									</button>
+								</form>
+							</div>
 						</li>
 					{/each}
 				</ul>

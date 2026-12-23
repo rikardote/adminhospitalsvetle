@@ -6,19 +6,13 @@
 		COMMITMENT_STATUS_LIST,
 		DIRECTION_LABELS
 	} from '#lib/schemas/commitments';
+	import DatePicker from '#lib/components/DatePicker.svelte';
 	import { Plus, X } from '@lucide/svelte';
-	import type { ActionData, PageData } from './$types';
+	import type { PageData } from './$types';
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let { data }: { data: PageData } = $props();
 	let showCreate = $state(false);
 	let dueDateInput = $state('');
-
-	function formatDateInput(raw: string): string {
-		const digits = raw.replace(/\D/g, '').slice(0, 8);
-		if (digits.length <= 2) return digits;
-		if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
-		return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
-	}
 
 	$effect(() => {
 		if (data.prefillIncidentId) {
@@ -50,12 +44,6 @@
 			</button>
 		{/if}
 	</div>
-
-	{#if form?.error}
-		<div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-			{form.error}
-		</div>
-	{/if}
 
 	{#if showCreate}
 		<!-- Modal de creación de compromiso -->
@@ -126,21 +114,7 @@
 
 				<div>
 					<label for="dueDate" class="mb-1 block text-xs font-medium text-slate-700">Fecha compromiso (dd/mm/aaaa)</label>
-					<input
-						id="dueDate"
-						name="dueDate"
-						type="text"
-						inputmode="numeric"
-						maxlength="10"
-						pattern="\d&#123;2&#125;/\d&#123;2&#125;/\d&#123;4&#125;"
-						placeholder="dd/mm/aaaa"
-						required
-						value={dueDateInput}
-						oninput={(e) => {
-							dueDateInput = formatDateInput(e.currentTarget.value);
-						}}
-						class="w-full rounded-lg border-slate-300 text-sm tabular-nums"
-					/>
+					<DatePicker id="dueDate" name="dueDate" bind:value={dueDateInput} required />
 				</div>
 			</div>
 

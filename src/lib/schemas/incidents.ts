@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod-es';
 
 export const RISK_LEVELS = ['bajo', 'medio', 'alto', 'critico'] as const;
 export const INCIDENT_STATUS_LIST = [

@@ -30,6 +30,8 @@ export const attachments = sqliteTable(
 		uploadedBy: integer('uploaded_by')
 			.notNull()
 			.references(() => users.id),
+		adminViewedAt: integer('admin_viewed_at', { mode: 'timestamp_ms' }),
+		adminViewedBy: integer('admin_viewed_by').references(() => users.id),
 		isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
 		createdAt: integer('created_at', { mode: 'timestamp_ms' })
 			.notNull()

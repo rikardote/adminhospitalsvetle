@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod-es';
 
 export const COMMITMENT_DIRECTION_LIST = ['ascendente', 'descendente', 'interno'] as const;
 export const COMMITMENT_STATUS_LIST = [

@@ -13,9 +13,9 @@
 		Users,
 		X
 	} from '@lucide/svelte';
-	import type { ActionData, PageData } from './$types';
+	import type { PageData } from './$types';
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let { data }: { data: PageData } = $props();
 	let showCreate = $state(false);
 	let mobileShowChat = $state(false);
 	let convType = $state<'direct' | 'group'>('direct');
@@ -34,12 +34,6 @@
 <svelte:head>
 	<title>Mensajes — Seguimiento Hospitalario</title>
 </svelte:head>
-
-{#if form?.error}
-	<div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-		{form.error}
-	</div>
-{/if}
 
 <!-- Contenedor Chat Full-Height -->
 <div class="grid h-[calc(100vh-8.5rem)] min-h-[540px] overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs lg:grid-cols-[340px_1fr]">

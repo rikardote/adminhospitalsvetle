@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { ActionData, PageData } from './$types';
+	import type { PageData } from './$types';
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let { data }: { data: PageData } = $props();
 </script>
 
 <svelte:head>
@@ -16,17 +16,6 @@
 			Todo cambio de rol, hospital o estado revoca sesiones activas y queda registrado en auditoría.
 		</p>
 	</div>
-
-	{#if form?.error}
-		<div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-			{form.error}
-		</div>
-	{/if}
-	{#if form?.success}
-		<div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-			{form.success}
-		</div>
-	{/if}
 
 	<form
 		method="POST"

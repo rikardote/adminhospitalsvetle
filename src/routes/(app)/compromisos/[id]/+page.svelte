@@ -6,18 +6,12 @@
 		DIRECTION_LABELS
 	} from '#lib/schemas/commitments';
 	import EvidenceSection from '#lib/components/EvidenceSection.svelte';
+	import DatePicker from '#lib/components/DatePicker.svelte';
 	import { ArrowLeft, CheckCircle2 } from '@lucide/svelte';
-	import type { ActionData, PageData } from './$types';
+	import type { PageData } from './$types';
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let { data }: { data: PageData } = $props();
 	let newDueDateInput = $state('');
-
-	function formatDateInput(raw: string): string {
-		const digits = raw.replace(/\D/g, '').slice(0, 8);
-		if (digits.length <= 2) return digits;
-		if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
-		return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
-	}
 </script>
 
 <svelte:head>
@@ -46,17 +40,6 @@
 			</form>
 		{/if}
 	</div>
-
-	{#if form?.error}
-		<div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-			{form.error}
-		</div>
-	{/if}
-	{#if form?.success}
-		<div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-			{form.success}
-		</div>
-	{/if}
 
 	<div class="grid gap-6 lg:grid-cols-3">
 		<!-- Columna principal -->
@@ -179,20 +162,7 @@
 						</div>
 						<div>
 							<label for="newDueDate" class="mb-1 block text-xs font-medium text-slate-700">Reprogramar fecha (dd/mm/aaaa)</label>
-							<input
-								id="newDueDate"
-								name="newDueDate"
-								type="text"
-								inputmode="numeric"
-								maxlength="10"
-								pattern="\d&#123;2&#125;/\d&#123;2&#125;/\d&#123;4&#125;"
-								placeholder="dd/mm/aaaa"
-								value={newDueDateInput}
-								oninput={(e) => {
-									newDueDateInput = formatDateInput(e.currentTarget.value);
-								}}
-								class="w-full rounded-xl border-slate-300 text-sm tabular-nums"
-							/>
+							<DatePicker id="newDueDate" name="newDueDate" bind:value={newDueDateInput} />
 						</div>
 						<div>
 							<label for="newAssignedUserId" class="mb-1 block text-xs font-medium text-slate-700">Reasignar usuario</label>

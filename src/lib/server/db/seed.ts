@@ -160,13 +160,14 @@ async function main() {
 
 	for (let i = 0; i < INITIAL_CATEGORIES.length; i++) {
 		const name = INITIAL_CATEGORIES[i];
-		await db
-			.insert(schema.categories)
-			.values({ name, sortOrder: i + 1 })
-			.onConflictDoUpdate({
-				target: schema.categories.name,
-				set: { sortOrder: i + 1 }
-			});
+		const [existing] = await db
+			.select({ id: schema.categories.id })
+			.from(schema.categories)
+			.where(eq(schema.categories.name, name))
+			.limit(1);
+		if (!existing) {
+			await db.insert(schema.categories).values({ name, sortOrder: i + 1 });
+		}
 	}
 
 	for (const name of INITIAL_AREAS) {
@@ -174,7 +175,14 @@ async function main() {
 	}
 
 	for (const name of INITIAL_INCIDENT_TYPES) {
-		await db.insert(schema.incidentTypes).values({ name }).onConflictDoNothing();
+		const [existing] = await db
+			.select({ id: schema.incidentTypes.id })
+			.from(schema.incidentTypes)
+			.where(eq(schema.incidentTypes.name, name))
+			.limit(1);
+		if (!existing) {
+			await db.insert(schema.incidentTypes).values({ name });
+		}
 	}
 
 	const [adminRole] = await db

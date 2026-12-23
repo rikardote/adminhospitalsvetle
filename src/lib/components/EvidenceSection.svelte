@@ -11,6 +11,7 @@
 		sizeBytes: number;
 		evidenceKind: EvidenceKind;
 		description: string | null;
+		adminViewedAt: Date | null;
 		uploaderName: string;
 	}
 
@@ -77,6 +78,9 @@
 							</div>
 							<div class="text-[11px] text-slate-500">
 								Subido por {att.uploaderName}
+								{#if att.adminViewedAt}
+									· <span class="font-medium text-emerald-700">Visto por admin</span>
+								{/if}
 							</div>
 							{#if att.description}
 								<p class="text-[11px] text-slate-600">{att.description}</p>

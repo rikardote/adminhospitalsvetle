@@ -42,7 +42,8 @@ export const categories = sqliteTable(
 	'categories',
 	{
 		id: integer('id').primaryKey({ autoIncrement: true }),
-		name: text('name').notNull().unique(),
+		hospitalId: integer('hospital_id').references(() => hospitals.id, { onDelete: 'cascade' }),
+		name: text('name').notNull(),
 		description: text('description'),
 		sortOrder: integer('sort_order').notNull().default(0),
 		isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
@@ -54,14 +55,18 @@ export const categories = sqliteTable(
 			.$defaultFn(() => new Date())
 			.$onUpdateFn(() => new Date())
 	},
-	(t) => [index('idx_categories_active').on(t.isActive)]
+	(t) => [
+		index('idx_categories_active').on(t.isActive),
+		index('idx_categories_hospital').on(t.hospitalId)
+	]
 );
 
 export const incidentTypes = sqliteTable(
 	'incident_types',
 	{
 		id: integer('id').primaryKey({ autoIncrement: true }),
-		name: text('name').notNull().unique(),
+		hospitalId: integer('hospital_id').references(() => hospitals.id, { onDelete: 'cascade' }),
+		name: text('name').notNull(),
 		description: text('description'),
 		isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
 		createdAt: integer('created_at', { mode: 'timestamp_ms' })
@@ -72,5 +77,8 @@ export const incidentTypes = sqliteTable(
 			.$defaultFn(() => new Date())
 			.$onUpdateFn(() => new Date())
 	},
-	(t) => [index('idx_incident_types_active').on(t.isActive)]
+	(t) => [
+		index('idx_incident_types_active').on(t.isActive),
+		index('idx_incident_types_hospital').on(t.hospitalId)
+	]
 );

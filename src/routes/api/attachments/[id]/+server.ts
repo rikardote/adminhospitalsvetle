@@ -3,7 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import type { RequestHandler } from './$types';
 import { db } from '#lib/server/db';
 import { attachments, messages } from '#lib/server/db/schema';
-import { requireAuth } from '#lib/server/auth/rbac';
+import { isCentralAdmin, requireAuth } from '#lib/server/auth/rbac';
 import { canDownloadAttachment } from '#lib/server/services/attachments';
 import { isConversationParticipant } from '#lib/server/services/messaging';
 import { storageProvider } from '#lib/server/storage/provider';
@@ -47,6 +47,13 @@ export const GET: RequestHandler = async ({ locals, params, url, getClientAddres
 	const isInlineAllowed =
 		url.searchParams.get('inline') === '1' &&
 		(fileRow.mimeType.startsWith('image/') || fileRow.mimeType === 'application/pdf');
+
+	if (isCentralAdmin(user) && fileRow.adminViewedAt === null) {
+		db.update(attachments)
+			.set({ adminViewedAt: new Date(), adminViewedBy: user.id })
+			.where(eq(attachments.id, fileRow.id))
+			.run();
+	}
 
 	recordAudit({
 		actorUserId: user.id,

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod-es';
 
 export const loginSchema = z.object({
 	email: z.string().trim().email('Correo electrónico inválido').max(190),

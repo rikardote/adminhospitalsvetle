@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { page } from '$app/state';
 	import {
 		AlertTriangle,
@@ -17,6 +18,8 @@
 		Users,
 		X
 	} from '@lucide/svelte';
+	import Toaster from '#lib/components/Toaster.svelte';
+	import { toast } from '#lib/stores/toast.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -39,6 +42,22 @@
 			}
 		});
 		return () => source.close();
+	});
+
+	let lastHandledForm: unknown = null;
+
+	$effect(() => {
+		const f = page.form as Record<string, unknown> | null | undefined;
+		if (!f || f === lastHandledForm) return;
+		lastHandledForm = f;
+
+		untrack(() => {
+			if (typeof f.error === 'string' && f.error) toast.error(f.error);
+			if (typeof f.errorPassword === 'string' && f.errorPassword) toast.error(f.errorPassword);
+			if (typeof f.success === 'string' && f.success) toast.success(f.success);
+			if (typeof f.successProfile === 'string' && f.successProfile) toast.success(f.successProfile);
+			if (typeof f.successPassword === 'string' && f.successPassword) toast.success(f.successPassword);
+		});
 	});
 
 	const perms = $derived(new Set(data.user.permissions));
@@ -88,7 +107,7 @@
 	const adminNav = $derived([
 		{
 			href: '/admin/hospitals',
-			label: 'Hospitales',
+			label: 'Centro de Trabajo',
 			icon: Building2,
 			show: perms.has('hospitals:manage'),
 			badge: 0
@@ -264,7 +283,12 @@
 
 		<!-- User profile & logout -->
 		<div class="border-t border-slate-800/80 bg-slate-900/50 p-3">
-			<div class="mb-2 flex items-center gap-2.5 rounded-lg px-2 py-1.5">
+			<a
+				href="/perfil"
+				onclick={() => (mobileOpen = false)}
+				class="mb-2 flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition hover:bg-slate-800/70"
+				title="Mi perfil y contraseña"
+			>
 				<div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs font-semibold text-sky-300 ring-1 ring-slate-700">
 					{initials}
 				</div>
@@ -272,10 +296,10 @@
 					<div class="truncate text-xs font-semibold text-white">{data.user.fullName}</div>
 					<div class="mt-0.5 flex items-center gap-1 text-[11px] text-slate-400">
 						<ShieldCheck class="h-3 w-3 shrink-0 text-sky-400" />
-						<span class="truncate">{data.user.hospitalCode ?? 'Central'}</span>
+						<span class="truncate">{data.user.hospitalCode ?? 'Central'} · Mi perfil</span>
 					</div>
 				</div>
-			</div>
+			</a>
 			<form method="POST" action="/logout">
 				<button
 					type="submit"
@@ -346,3 +370,5 @@
 		</main>
 	</div>
 </div>
+
+<Toaster />

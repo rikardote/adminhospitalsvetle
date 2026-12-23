@@ -3,7 +3,7 @@ import { asc, eq } from 'drizzle-orm';
 import type { Actions, PageServerLoad } from './$types';
 import { catalogItemSchema } from '#lib/schemas/phase1';
 import { db } from '#lib/server/db';
-import { categories, incidentTypes, responsibleAreas } from '#lib/server/db/schema';
+import { categories, hospitals, incidentTypes, responsibleAreas } from '#lib/server/db/schema';
 import { requirePermission } from '#lib/server/auth/rbac';
 import { recordAudit } from '#lib/server/services/audit';
 
@@ -23,9 +23,36 @@ export const load: PageServerLoad = async ({ locals }) => {
 	requirePermission(locals, 'catalogs:manage');
 
 	const [cats, areas, types] = await Promise.all([
-		db.select().from(categories).orderBy(asc(categories.sortOrder), asc(categories.name)),
-		db.select().from(responsibleAreas).orderBy(asc(responsibleAreas.name)),
-		db.select().from(incidentTypes).orderBy(asc(incidentTypes.name))
+		db
+			.select({
+				id: categories.id,
+				name: categories.name,
+				isActive: categories.isActive,
+				hospitalId: categories.hospitalId,
+				hospitalCode: hospitals.code
+			})
+			.from(categories)
+			.leftJoin(hospitals, eq(categories.hospitalId, hospitals.id))
+			.orderBy(asc(categories.sortOrder), asc(categories.name)),
+		db
+			.select({
+				id: responsibleAreas.id,
+				name: responsibleAreas.name,
+				isActive: responsibleAreas.isActive
+			})
+			.from(responsibleAreas)
+			.orderBy(asc(responsibleAreas.name)),
+		db
+			.select({
+				id: incidentTypes.id,
+				name: incidentTypes.name,
+				isActive: incidentTypes.isActive,
+				hospitalId: incidentTypes.hospitalId,
+				hospitalCode: hospitals.code
+			})
+			.from(incidentTypes)
+			.leftJoin(hospitals, eq(incidentTypes.hospitalId, hospitals.id))
+			.orderBy(asc(incidentTypes.name))
 	]);
 
 	return { categories: cats, areas, incidentTypes: types };
@@ -121,5 +148,30 @@ export const actions: Actions = {
 		});
 
 		return { success: 'Estado del catálogo actualizado.' };
+	},
+
+	promoteGlobal: async ({ request, locals, getClientAddress }) => {
+		const actor = requirePermission(locals, 'catalogs:manage');
+		const formData = await request.formData();
+		const id = Number(formData.get('id'));
+		if (!Number.isInteger(id) || id <= 0) {
+			return fail(400, { error: 'ID inválido.' });
+		}
+
+		db.transaction((tx) => {
+			tx.update(categories).set({ hospitalId: null }).where(eq(categories.id, id)).run();
+			recordAudit(
+				{
+					actorUserId: actor.id,
+					action: 'catalog.category.promoted_global',
+					entityType: 'category',
+					entityId: id,
+					ipAddress: getClientAddress()
+				},
+				tx
+			);
+		});
+
+		return { success: 'Categoría promovida a catálogo global.' };
 	}
 };

@@ -1,4 +1,4 @@
-import type { Handle } from '@sveltejs/kit/hooks';
+import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import {
 	SESSION_COOKIE_NAME,
 	deleteSessionCookie,
@@ -33,4 +33,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.user = session.user;
 	event.locals.sessionId = session.sessionId;
 	return applySecurityHeaders(await resolve(event));
+};
+
+export const handleError: HandleServerError = async ({ error }) => {
+	console.error(error);
+	return {
+		message: 'Ocurrió un error interno en el servidor. Intenta nuevamente.'
+	};
 };

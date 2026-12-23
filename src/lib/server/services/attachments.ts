@@ -91,6 +91,7 @@ export async function listEntityAttachments(entityType: AttachmentEntityType, en
 			sizeBytes: attachments.sizeBytes,
 			evidenceKind: attachments.evidenceKind,
 			description: attachments.description,
+			adminViewedAt: attachments.adminViewedAt,
 			createdAt: attachments.createdAt,
 			uploaderName: users.fullName
 		})

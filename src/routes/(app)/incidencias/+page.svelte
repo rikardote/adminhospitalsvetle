@@ -3,9 +3,9 @@
 	import { page } from '$app/state';
 	import { RISK_LABELS, RISK_LEVELS, STATUS_LABELS, INCIDENT_STATUS_LIST } from '#lib/schemas/incidents';
 	import { Plus, Search, X } from '@lucide/svelte';
-	import type { ActionData, PageData } from './$types';
+	import type { PageData } from './$types';
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let { data }: { data: PageData } = $props();
 	let showCreate = $state(false);
 
 	$effect(() => {
@@ -94,12 +94,6 @@
 			</button>
 		{/if}
 	</div>
-
-	{#if form?.error}
-		<div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-			{form.error}
-		</div>
-	{/if}
 
 	{#if showCreate && data.canCreate}
 		<!-- Modal de captura rápida -->

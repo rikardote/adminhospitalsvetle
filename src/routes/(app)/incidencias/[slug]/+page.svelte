@@ -3,9 +3,9 @@
 	import { INCIDENT_STATUS_LIST, RISK_LABELS, STATUS_LABELS } from '#lib/schemas/incidents';
 	import EvidenceSection from '#lib/components/EvidenceSection.svelte';
 	import { ArrowLeft, CheckCircle2, Lock, RotateCcw, Trash2 } from '@lucide/svelte';
-	import type { ActionData, PageData } from './$types';
+	import type { PageData } from './$types';
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let { data }: { data: PageData } = $props();
 </script>
 
 <svelte:head>
@@ -59,17 +59,6 @@
 			{/if}
 		</div>
 	</div>
-
-	{#if form?.error}
-		<div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-			{form.error}
-		</div>
-	{/if}
-	{#if form?.success}
-		<div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-			{form.success}
-		</div>
-	{/if}
 
 	<div class="grid gap-6 lg:grid-cols-3">
 		<!-- Columna principal: descripción, línea de tiempo y actualización -->

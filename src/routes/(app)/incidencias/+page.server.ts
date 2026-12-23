@@ -1,5 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { and, asc, desc, eq, isNull, like, or, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull, like, ne, or, type SQL } from 'drizzle-orm';
 import type { Actions, PageServerLoad } from './$types';
 import { createIncidentSchema, INCIDENT_STATUS_LIST, RISK_LEVELS } from '#lib/schemas/incidents';
 import { db } from '#lib/server/db';
@@ -27,6 +27,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		: null;
 	const riskLevel = url.searchParams.get('riskLevel');
 	const status = url.searchParams.get('status');
+	const scope = url.searchParams.get('scope');
+	const requiresSupport = url.searchParams.get('requiresSupport') === '1';
 	const q = url.searchParams.get('q')?.trim() ?? '';
 	const page = Math.max(1, Number(url.searchParams.get('page') ?? 1));
 	const pageSize = 20;
@@ -44,6 +46,13 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	}
 	if (status && (INCIDENT_STATUS_LIST as readonly string[]).includes(status)) {
 		conditions.push(eq(incidents.status, status as (typeof INCIDENT_STATUS_LIST)[number]));
+	} else if (scope === 'active') {
+		conditions.push(ne(incidents.status, 'resuelta'), ne(incidents.status, 'cerrada'));
+	} else if (scope === 'resolved') {
+		conditions.push(or(eq(incidents.status, 'resuelta'), eq(incidents.status, 'cerrada'))!);
+	}
+	if (requiresSupport) {
+		conditions.push(eq(incidents.requiresSupport, true));
 	}
 	if (q) {
 		const pattern = `%${q}%`;
@@ -82,12 +91,29 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		db
 			.select()
 			.from(categories)
-			.where(eq(categories.isActive, true))
+			.where(
+				central
+					? eq(categories.isActive, true)
+					: and(
+							eq(categories.isActive, true),
+							or(isNull(categories.hospitalId), eq(categories.hospitalId, user.hospitalId ?? -1))
+						)
+			)
 			.orderBy(asc(categories.sortOrder), asc(categories.name)),
 		db
 			.select()
 			.from(incidentTypes)
-			.where(eq(incidentTypes.isActive, true))
+			.where(
+				central
+					? eq(incidentTypes.isActive, true)
+					: and(
+							eq(incidentTypes.isActive, true),
+							or(
+								isNull(incidentTypes.hospitalId),
+								eq(incidentTypes.hospitalId, user.hospitalId ?? -1)
+							)
+						)
+			)
 			.orderBy(asc(incidentTypes.name))
 	]);
 

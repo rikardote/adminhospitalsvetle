@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
-import { sql } from 'drizzle-orm';
+import { and, eq, isNull, or, sql } from 'drizzle-orm';
 import type { RequestHandler } from './$types';
 import { catalogItemSchema } from '#lib/schemas/phase1';
 import { db } from '#lib/server/db';
 import { categories } from '#lib/server/db/schema';
-import { hasPermission, requireAuth } from '#lib/server/auth/rbac';
+import { hasPermission, isCentralAdmin, requireAuth } from '#lib/server/auth/rbac';
 import { recordAudit } from '#lib/server/services/audit';
 
 export const POST: RequestHandler = async ({ request, locals, getClientAddress }) => {
@@ -30,19 +30,24 @@ export const POST: RequestHandler = async ({ request, locals, getClientAddress }
 	}
 
 	const cleanName = parsed.data.name.replace(/\s+/g, ' ').trim();
+	const scopedHospitalId = isCentralAdmin(actor) ? null : actor.hospitalId;
 
-	// Si ya existe (insensible a mayúsculas), devolver la existente para evitar duplicados
+	const scopeCond =
+		scopedHospitalId === null
+			? isNull(categories.hospitalId)
+			: or(isNull(categories.hospitalId), eq(categories.hospitalId, scopedHospitalId));
+
 	const existing = await db
 		.select({ id: categories.id, name: categories.name, isActive: categories.isActive })
 		.from(categories)
-		.where(sql`lower(${categories.name}) = lower(${cleanName})`)
+		.where(and(sql`lower(${categories.name}) = lower(${cleanName})`, scopeCond))
 		.limit(1);
 
 	if (existing[0]) {
 		if (!existing[0].isActive) {
 			db.update(categories)
 				.set({ isActive: true })
-				.where(sql`id = ${existing[0].id}`)
+				.where(eq(categories.id, existing[0].id))
 				.run();
 		}
 		return json({ category: { id: existing[0].id, name: existing[0].name } }, { status: 200 });
@@ -52,6 +57,7 @@ export const POST: RequestHandler = async ({ request, locals, getClientAddress }
 		const row = tx
 			.insert(categories)
 			.values({
+				hospitalId: scopedHospitalId,
 				name: cleanName,
 				description: parsed.data.description || null,
 				sortOrder: 999
@@ -62,11 +68,11 @@ export const POST: RequestHandler = async ({ request, locals, getClientAddress }
 		recordAudit(
 			{
 				actorUserId: actor.id,
-				hospitalId: actor.hospitalId,
+				hospitalId: scopedHospitalId,
 				action: 'catalog.category.created_inline',
 				entityType: 'category',
 				entityId: row.id,
-				metadata: { name: row.name },
+				metadata: { name: row.name, scopedHospitalId },
 				ipAddress: getClientAddress()
 			},
 			tx

@@ -98,9 +98,14 @@
 	{#if data.isCentral && c}
 		<!-- KPIs Centrales -->
 		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-			<div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+			<a
+				href="/incidencias?scope=active"
+				class="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:border-amber-300 hover:shadow-sm"
+			>
 				<div class="flex items-center justify-between">
-					<span class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Incidencias activas</span>
+					<span class="text-xs font-semibold tracking-wide text-slate-500 uppercase group-hover:text-amber-700">
+						Incidencias activas
+					</span>
 					<div class="rounded-lg bg-amber-50 p-2 text-amber-600">
 						<AlertTriangle class="h-4 w-4" />
 					</div>
@@ -112,11 +117,16 @@
 					<span class="font-medium text-slate-700">+{c.kpis.newToday}</span> hoy ·
 					<span class="font-medium text-red-700">{c.kpis.highCriticalActive}</span> alto/crítico
 				</div>
-			</div>
+			</a>
 
-			<div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+			<a
+				href="/compromisos?status=vencido"
+				class="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:border-red-300 hover:shadow-sm"
+			>
 				<div class="flex items-center justify-between">
-					<span class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Compromisos vencidos</span>
+					<span class="text-xs font-semibold tracking-wide text-slate-500 uppercase group-hover:text-red-700">
+						Compromisos vencidos
+					</span>
 					<div class="rounded-lg bg-red-50 p-2 text-red-600">
 						<Clock class="h-4 w-4" />
 					</div>
@@ -128,11 +138,16 @@
 					<span class="font-medium text-amber-700">{c.kpis.dueSoonCommitments}</span> por vencer ·
 					{c.kpis.pendingCommitments} abiertos
 				</div>
-			</div>
+			</a>
 
-			<div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+			<a
+				href="/incidencias?scope=active&requiresSupport=1"
+				class="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:border-purple-300 hover:shadow-sm"
+			>
 				<div class="flex items-center justify-between">
-					<span class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Solicitudes de apoyo</span>
+					<span class="text-xs font-semibold tracking-wide text-slate-500 uppercase group-hover:text-purple-700">
+						Solicitudes de apoyo
+					</span>
 					<div class="rounded-lg bg-purple-50 p-2 text-purple-600">
 						<Building2 class="h-4 w-4" />
 					</div>
@@ -143,11 +158,16 @@
 				<div class="mt-1.5 text-xs text-slate-500">
 					Incidencias activas que requieren gestión central
 				</div>
-			</div>
+			</a>
 
-			<div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+			<a
+				href="/incidencias?scope=resolved"
+				class="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:border-emerald-300 hover:shadow-sm"
+			>
 				<div class="flex items-center justify-between">
-					<span class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Resueltos / Cumplidos</span>
+					<span class="text-xs font-semibold tracking-wide text-slate-500 uppercase group-hover:text-emerald-700">
+						Resueltos / Cumplidos
+					</span>
 					<div class="rounded-lg bg-emerald-50 p-2 text-emerald-600">
 						<CheckCircle2 class="h-4 w-4" />
 					</div>
@@ -159,7 +179,7 @@
 				<div class="mt-1.5 text-xs text-slate-500">
 					Incidencias cerradas / Compromisos cumplidos
 				</div>
-			</div>
+			</a>
 		</div>
 
 		<!-- Distribución por nivel de riesgo -->
@@ -373,29 +393,47 @@
 		</div>
 
 		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-			<div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-				<div class="text-xs font-semibold text-slate-500 uppercase">Incidencias activas</div>
+			<a
+				href="/incidencias?scope=active"
+				class="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:border-amber-300 hover:shadow-sm"
+			>
+				<div class="text-xs font-semibold text-slate-500 uppercase group-hover:text-amber-700">
+					Incidencias activas
+				</div>
 				<div class="mt-3 text-3xl font-bold text-slate-900 tabular-nums">{h.kpis.activeIncidents}</div>
 				<div class="mt-1 text-xs text-slate-500">{h.kpis.highCritical} alto/crítico</div>
-			</div>
-			<div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-				<div class="text-xs font-semibold text-slate-500 uppercase">Compromisos vencidos</div>
+			</a>
+			<a
+				href="/compromisos?status=vencido"
+				class="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:border-red-300 hover:shadow-sm"
+			>
+				<div class="text-xs font-semibold text-slate-500 uppercase group-hover:text-red-700">
+					Compromisos vencidos
+				</div>
 				<div class="mt-3 text-3xl font-bold text-red-700 tabular-nums">{h.kpis.overdueCommitments}</div>
 				<div class="mt-1 text-xs text-slate-500">{h.kpis.dueSoonCommitments} próximos a vencer</div>
-			</div>
-			<div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-				<div class="text-xs font-semibold text-slate-500 uppercase">Casos resueltos</div>
+			</a>
+			<a
+				href="/incidencias?scope=resolved"
+				class="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:border-emerald-300 hover:shadow-sm"
+			>
+				<div class="text-xs font-semibold text-slate-500 uppercase group-hover:text-emerald-700">
+					Casos resueltos
+				</div>
 				<div class="mt-3 text-3xl font-bold text-emerald-700 tabular-nums">{h.kpis.resolvedIncidents}</div>
 				<div class="mt-1 text-xs text-slate-500">{h.kpis.pendingSupport} con solicitud de apoyo</div>
-			</div>
-			<div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-				<div class="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase">
+			</a>
+			<a
+				href="/notificaciones"
+				class="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:border-sky-300 hover:shadow-sm"
+			>
+				<div class="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase group-hover:text-sky-700">
 					<span>Avisos sin leer</span>
 					<Bell class="h-4 w-4 text-sky-600" />
 				</div>
 				<div class="mt-3 text-3xl font-bold text-sky-800 tabular-nums">{h.kpis.unreadNotifications}</div>
 				<div class="mt-1 text-xs text-slate-500">{h.kpis.unreadMessages} mensajes no leídos</div>
-			</div>
+			</a>
 		</div>
 
 		<div class="grid gap-6 lg:grid-cols-2">
